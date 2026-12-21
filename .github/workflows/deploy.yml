@@ -1,0 +1,57 @@
+# Required Notice: Copyright (c) 2026 thorsphere (https://thorsphere.com)
+#
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Use is governed by the PolyForm Noncommercial License 1.0.0 that can be
+# found in the LICENSE.md file. Any use not permitted by the license requires a separate license.
+#
+# Deploy Pocket ID to Google Cloud Run via Workload Identity Federation.
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      # Trigger when the root-level deployment script or this workflow changes.
+      - 'deploy.sh'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # required for Workload Identity Federation
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false # never interrupt a live deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Bound deploy runtime so a hung step cannot hold the concurrency group indefinitely.
+    timeout-minutes: 15
+    env:
+      GOOGLE_PROJECT_ID: ${{ vars.GOOGLE_PROJECT_ID }}
+      GOOGLE_REGION: ${{ vars.GOOGLE_REGION }}
+      # Required by deploy.sh for OIDC/passkey origins.
+      POCKETID_APP_URL: ${{ vars.POCKETID_APP_URL }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_WORKLOAD_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ vars.GOOGLE_PROJECT_ID }}
+
+      # Invoke deploy.sh with ./ because the current directory is not on PATH.
+      - name: Deploy to Cloud Run
+        run: |
+          chmod +x ./deploy.sh
+          ./deploy.sh
