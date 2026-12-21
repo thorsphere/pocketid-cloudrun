@@ -56,6 +56,12 @@ When generating code, refactoring, or planning tasks, you MUST adhere to these t
   any trailing slash) so OIDC/passkey origins are always valid.
 - **Session duration:** `SESSION_DURATION=1440` (minutes) is set explicitly in
   `deploy.sh`.
+- **Dedicated runtime service account:** `deploy.sh` passes
+  `--service-account="${RUNTIME_SERVICE_ACCOUNT}"`, defaulting to
+  `${SERVICE_NAME}@${GOOGLE_PROJECT_ID}.iam.gserviceaccount.com`, instead of
+  using the default Compute Engine service account. The runtime service
+  account needs `roles/secretmanager.secretAccessor` on the Pocket ID secrets,
+  and the CI deploy service account needs `roles/iam.serviceAccountUser` on it.
 - **CI auth & concurrency:** `.github/workflows/deploy.yml` uses Workload
   Identity Federation (`id-token: write`, `google-github-actions/auth@v3`)
   rather than static JSON keys, sets `cancel-in-progress: false` so live
@@ -65,7 +71,8 @@ When generating code, refactoring, or planning tasks, you MUST adhere to these t
   - GitHub Actions WIF vars: `GOOGLE_WORKLOAD_PROVIDER`,
     `GOOGLE_SERVICE_ACCOUNT`.
   - App-specific deploy override / var: `POCKETID_APP_URL`.
-  - Generic single-service overrides: `SERVICE_NAME`, `IMAGE`.
+  - Generic single-service overrides: `SERVICE_NAME`, `IMAGE`,
+    `RUNTIME_SERVICE_ACCOUNT`.
   - Secret Manager secrets: `pocketid-encryption-key`, `pocketid-db-url`
     (mapped to container env vars `ENCRYPTION_KEY`, `DB_CONNECTION_STRING`).
 
