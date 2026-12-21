@@ -393,12 +393,23 @@ neither is a dry run.
 
 When it finishes:
 
-1. If you use a custom domain (`POCKETID_APP_URL`), map it to the `pocketid`
-   Cloud Run service (*Cloud Run → Domain mappings* or behind a load balancer)
-   and verify DNS and TLS are active.
-2. Open `${POCKETID_APP_URL}/setup` to create the initial admin account and
-   register your first passkey.
-3. Configure your OIDC clients and users from the Pocket ID admin dashboard.
+1. **Map your custom domain** (if using one for `POCKETID_APP_URL`) to the
+   `pocketid` Cloud Run service (*Cloud Run → Domain mappings* or behind a load
+   balancer) and wait for DNS and the managed TLS certificate to become active
+   (typically ~10–15 minutes).
+2. **Verify OIDC discovery** by opening
+   `${POCKETID_APP_URL}/.well-known/openid-configuration` and confirming
+   `"issuer"` matches `${POCKETID_APP_URL}`.
+3. **Create the initial admin account immediately** by opening
+   `${POCKETID_APP_URL}` (it redirects to `/signup/setup`). Do **not** complete
+   setup on the temporary `*.run.app` URL, because passkeys are bound to the
+   origin. Until the admin account exists, anyone who can reach the URL can
+   claim the instance.
+4. **Add a second/backup passkey** under **My account → Passkeys** on another
+   device or password manager so you cannot lock yourself out of the admin
+   account.
+5. **Configure your OIDC clients and users** from the Pocket ID admin
+   dashboard.
 
 ---
 
