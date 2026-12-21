@@ -1,0 +1,23 @@
+{
+  "name": "Dev Environment",
+  "customizations": {
+    "codespaces": {
+      "repositories": {
+        "thorsphere/pocketid-cloudrun": {
+          "permissions": {
+            "contents": "write"
+          }
+        }
+      }
+    },
+    "vscode": {
+      "extensions": [
+        "googlecloudtools.cloudcode",
+        "GitHub.vscode-github-actions"
+      ],
+      "settings": {
+        "git.autofetch": true
+      }
+    }
+  }
+}
