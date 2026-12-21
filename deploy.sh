@@ -27,6 +27,8 @@ fi
 GOOGLE_REGION="${GOOGLE_REGION:-us-central1}"
 SERVICE_NAME="${SERVICE_NAME:-pocketid}"
 IMAGE="${IMAGE:-ghcr.io/pocket-id/pocket-id:v3}"
+# Default the Cloud Run runtime service account to match the service name in the target project.
+RUNTIME_SERVICE_ACCOUNT="${RUNTIME_SERVICE_ACCOUNT:-${SERVICE_NAME}@${GOOGLE_PROJECT_ID}.iam.gserviceaccount.com}"
 
 # Require an explicit HTTPS app URL so OIDC/passkey origins are not deployed with a placeholder.
 POCKETID_APP_URL="${POCKETID_APP_URL:-}"
@@ -47,6 +49,7 @@ gcloud run deploy "${SERVICE_NAME}" \
   --project="${GOOGLE_PROJECT_ID}" \
   --region="${GOOGLE_REGION}" \
   --image="${IMAGE}" \
+  --service-account="${RUNTIME_SERVICE_ACCOUNT}" \
   --port=1411 \
   --allow-unauthenticated \
   --min-instances=0 \
